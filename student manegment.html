@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 2: Student Management CRUD System</title>
+    <style>
+        /* Theme styles matching the .NET Internship slide design */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f3f6fd;
+            color: #333;
+        }
+
+        /* Slide Header Replication */
+        .project-header {
+            background: linear-gradient(135deg, #0d3b66, #0056b3);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .project-header h1 {
+            font-size: 28px;
+            letter-spacing: 0.5px;
+        }
+
+        .project-header p {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 2.5fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card panels */
+        .panel {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-top: 4px solid #0056b3;
+        }
+
+        .panel h2 {
+            font-size: 20px;
+            color: #0d3b66;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form styling (Simulating Model Binding structures) */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0056b3;
+            box-shadow: 0 0 5px rgba(0, 86, 179, 0.25);
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary { background: #0056b3; color: white; }
+        .btn-primary:hover { background: #003d82; }
+        .btn-secondary { background: #6c757d; color: white; margin-top: 8px; }
+        .btn-secondary:hover { background: #5a6268; }
+
+        /* Search Utilities (Simulating LINQ queries framework) */
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-bar input {
+            max-width: 350px;
+        }
+
+        /* Database Table styling */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #495057;
+            padding: 15px;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #fdfdfe;
+        }
+
+        /* Action Buttons badges */
+        .action-btn {
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            transition: opacity 0.2s;
+        }
+
+        .action-btn:hover { opacity: 0.8; }
+        .btn-edit { background: #ffc107; color: #212529; }
+        .btn-delete { background: #dc3545; color: white; }
+
+        .empty-row {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            padding: 30px !important;
+        }
+
+        .badge-course {
+            background: #e2eafc;
+            color: #1d3557;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="project-header">
+        <h1>.NET Web Development – Internship Projects</h1>
+        <p>Project 2: CRUD Application – Student Management System Mockup</p>
+    </div>
+
+    <div class="main-container">
+        
+        <div class="panel">
+            <h2 id="formTitle">➕ Add New Student</h2>
+            <form id="studentForm">
+                <input type="hidden" id="studentIndex" value="">
+
+                <div class="form-group">
+                    <label for="studentId">Student ID Roll No.</label>
+                    <input type="text" id="studentId" required placeholder="e.g., STU-101">
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="john@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="course">Enrolled Course</label>
+                    <select id="course">
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Information Technology">Information Technology</option>
+                        <option value="Software Engineering">Software Engineering</option>
+                        <option value="Data Science">Data Science</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="gpa">GPA / Grade Score</label>
+                    <input type="number" id="gpa" required step="0.1" min="0.0" max="4.0" placeholder="e.g., 3.8">
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn btn-primary">Save Student Record</button>
+                <button type="button" id="cancelBtn" class="btn btn-secondary" style="display: none;" onclick="resetFormState()">Cancel Update</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>📋 Live Student Database Registry</h2>
+            
+            <div class="search-bar">
+                <input type="text" id="searchQuery" placeholder="🔍 Search records by name or ID (LINQ Simulation)..." oninput="fetchAndRenderStudents()">
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student Name</th>
+                            <th>Email Address</th>
+                            <th>Course Tracks</th>
+                            <th>GPA</th>
+                            <th>Actions Table Context</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Check for existing records or populate mock initial database data records
+        let mockDbInstance = JSON.parse(localStorage.getItem('studentSQL_MockDB')) || [
+            { id: "STU-101", name: "Amara Vance", email: "amara@university.edu", course: "Computer Science", gpa: "3.9" },
+            { id: "STU-102", name: "Devon Brooks", email: "devon.b@university.edu", course: "Data Science", gpa: "3.6" }
+        ];
+
+        // Save utility to sync data structures into LocalStorage strings
+        function saveToDatabaseStorage() {
+            localStorage.setItem('studentSQL_MockDB', JSON.stringify(mockDbInstance));
+        }
+
+        // READ & FILTER OPERATION (Simulating Entity Framework query extraction paired with LINQ Where syntax strings)
+        function fetchAndRenderStudents() {
+            const tableBody = document.getElementById('studentTableBody');
+            const searchFilterValue = document.getElementById('searchQuery').value.toLowerCase();
+            
+            tableBody.innerHTML = '';
+
+            // Simulated LINQ Query logic expansion: mockDbInstance.Where(x => x.Name.Contains(query) || x.Id.Contains(query))
+            const processedRecords = mockDbInstance.filter(student => 
+                student.name.toLowerCase().includes(searchFilterValue) || 
+                student.id.toLowerCase().includes(searchFilterValue)
+            );
+
+            if (processedRecords.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" class="empty-row">No active student data entries found inside database records.</td></tr>`;
+                return;
+            }
+
+            processedRecords.forEach((student, arrayIndex) => {
+                // Find actual global tracking index reference inside original array data maps
+                const globalIndex = mockDbInstance.findIndex(s => s.id === student.id);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${student.id}</strong></td>
+                    <td>${student.name}</td>
+                    <td>${student.email}</td>
+                    <td><span class="badge-course">${student.course}</span></td>
+                    <td><strong>${student.gpa}</strong></td>
+                    <td>
+                        <button class="action-btn btn-edit" onclick="setFormToEditMode(${globalIndex})">Edit</button>
+                        <button class="action-btn btn-delete" onclick="deleteStudentRecord(${globalIndex})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // CREATE & UPDATE HANDLER (Simulates Model binding resolution checking for context tokens)
+        document.getElementById('studentForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const targetIndexToken = document.getElementById('studentIndex').value;
+            const inputPayload = {
+                id: document.getElementById('studentId').value.trim(),
+                name: document.getElementById('fullName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                course: document.getElementById('course').value,
+                gpa: parseFloat(document.getElementById('gpa').value).toFixed(1)
+            };
+
+            if (targetIndexToken === "") {
+                // CREATE Logic Execution
+                // Check if ID token conflicts with existing entities primary key indexes
+                if (mockDbInstance.some(student => student.id.toLowerCase() === inputPayload.id.toLowerCase())) {
+                    alert("A database entry configuration mismatch error occurred: Student ID already allocated inside current dataset tracking tables!");
+                    return;
+                }
+                mockDbInstance.push(inputPayload);
+            } else {
+                // UPDATE Logic Execution
+                mockDbInstance[parseInt(targetIndexToken)] = inputPayload;
+            }
+
+            saveToDatabaseStorage();
+            resetFormState();
+            fetchAndRenderStudents();
+        });
+
+        // POPULATE FORM FOR EDIT DIALOG
+        function setFormToEditMode(index) {
+            const targetProfile = mockDbInstance[index];
+            
+            document.getElementById('studentIndex').value = index;
+            document.getElementById('studentId').value = targetProfile.id;
+            // Lock Primary Key entry modification input field to preserve consistency tracking arrays
+            document.getElementById('studentId').readOnly = true; 
+            document.getElementById('studentId').style.backgroundColor = '#eef2f7';
+
+            document.getElementById('fullName').value = targetProfile.name;
+            document.getElementById('email').value = targetProfile.email;
+            document.getElementById('course').value = targetProfile.course;
+            document.getElementById('gpa').value = targetProfile.gpa;
+
+            // Flip interface layout states
+            document.getElementById('formTitle').innerText = "✏️ Edit Student Profile";
+            document.getElementById('submitBtn').innerText = "Update Student Data Entity";
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+        }
+
+        // DELETE OPERATION
+        function deleteStudentRecord(index) {
+            if (confirm(`Are you sure you want to completely drop and delete record entry for: ${mockDbInstance[index].name}?`)) {
+                mockDbInstance.splice(index, 1);
+                saveToDatabaseStorage();
+                resetFormState();
+                fetchAndRenderStudents();
+            }
+        }
+
+        // Reset tracking mechanics state configuration routines
+        function resetFormState() {
+            document.getElementById('studentForm').reset();
+            document.getElementById('studentIndex').value = "";
+            document.getElementById('studentId').readOnly = false;
+            document.getElementById('studentId').style.backgroundColor = '#ffffff';
+
+            document.getElementById('formTitle').innerText = "➕ Add New Student";
+            document.getElementById('submitBtn').innerText = "Save Student Record";
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        // Initialize display configuration matrices upon core execution pipelines
+        window.onload = fetchAndRenderStudents;
+    </script>
+</body>
+</html>

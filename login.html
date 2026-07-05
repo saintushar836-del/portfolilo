@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 3: Secure Auth System Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #eef2f7;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: none; /* Hidden by default */
+        }
+
+        h2 {
+            color: #0056b3;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0056b3;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #0056b3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #003d82;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            margin-top: 20px;
+            width: auto;
+            padding: 10px 20px;
+        }
+
+        .btn-danger:hover {
+            background: #bd2130;
+        }
+
+        .toggle-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .toggle-text a {
+            color: #0056b3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* Message Styling */
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+        }
+        .alert-error { background: #f8d7da; color: #721c24; }
+        .alert-success { background: #d4edda; color: #155724; }
+
+        /* Dashboard specific layouts */
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-admin { background: #ffeeba; color: #856404; }
+        .badge-user { background: #cce5ff; color: #004085; }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eef2f7;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .panel-box {
+            background: #f8f9fa;
+            border: 1px solid #e3e6f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container" id="authBox">
+        
+        <div id="loginView">
+            <h2>Account Login</h2>
+            <p class="subtitle">Enter credentials to access your dashboard</p>
+            
+            <div id="loginAlert" class="alert alert-error"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn">Sign In</button>
+            </form>
+            <p class="toggle-text">Don't have an account? <a href="#" onclick="switchView('register')">Register here</a></p>
+        </div>
+
+        <div id="registerView" style="display: none;">
+            <h2>Create Account</h2>
+            <p class="subtitle">Sign up for a role-based test account</p>
+            
+            <div id="registerAlert" class="alert alert-error"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" required minlength="6" placeholder="Min. 6 characters">
+                </div>
+                <div class="form-group">
+                    <label for="regRole">Assign System Role</label>
+                    <select id="regRole">
+                        <option value="User">Regular User</option>
+                        <option value="Admin">Administrator</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Register Account</button>
+            </form>
+            <p class="toggle-text">Already registered? <a href="#" onclick="switchView('login')">Sign In</a></p>
+        </div>
+    </div>
+
+    <div class="dashboard-container" id="dashboardBox">
+        <div class="dashboard-header">
+            <div>
+                <h1>Welcome Back, <span id="dashName">User</span>!</h1>
+                <p>Logged in as: <span id="dashRoleBadge" class="role-badge">Role</span></p>
+            </div>
+            <button class="btn btn-danger" onclick="handleLogout()">Secure Logout</button>
+        </div>
+
+        <div id="adminPanel" style="display: none;">
+            <div class="panel-box" style="border-left: 5px solid #ffc107;">
+                <h3>🛡️ Admin Control Console</h3>
+                <p style="margin-top: 10px;">Authorization granted. As an <strong>Administrator</strong>, you have access to system logs, user data grids, security adjustments, and backend settings configuration tables.</p>
+                <div style="margin-top: 15px; background: #fff; padding: 10px; font-family: monospace; font-size: 13px; border-radius: 4px;">
+                    [SYSTEM LOG] Active Session verified via SessionStorage. LocalStorage database encrypted mock strings checked.
+                </div>
+            </div>
+        </div>
+
+        <div id="userPanel" style="display: none;">
+            <div class="panel-box" style="border-left: 5px solid #0056b3;">
+                <h3>👤 Standard User Dashboard</h3>
+                <p style="margin-top: 10px;">Authentication granted. Welcome to your personal dashboard space. Regular users can look up their profile timelines, download project records, and edit personal settings files.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Setup initial default Admin account if db is completely blank
+        if (!localStorage.getItem('usersDB')) {
+            const defaultAdmin = [{
+                name: "System Admin",
+                email: "admin@test.com",
+                password: btoa("admin123"), // Encrypted Mock via Base64 mapping simulation
+                role: "Admin"
+            }];
+            localStorage.setItem('usersDB', JSON.stringify(defaultAdmin));
+        }
+
+        // View Toggling Controller
+        function switchView(view) {
+            document.getElementById('loginAlert').style.display = 'none';
+            document.getElementById('registerAlert').style.display = 'none';
+            if(view === 'register') {
+                document.getElementById('loginView').style.display = 'none';
+                document.getElementById('registerView').style.display = 'block';
+            } else {
+                document.getElementById('loginView').style.display = 'block';
+                document.getElementById('registerView').style.none = 'none';
+                document.getElementById('registerView').style.display = 'none';
+            }
+        }
+
+        // Registration Submitting Logic
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value.toLowerCase();
+            const password = document.getElementById('regPassword').value;
+            const role = document.getElementById('regRole').value;
+            const alertBox = document.getElementById('registerAlert');
+
+            let db = JSON.parse(localStorage.getItem('usersDB')) || [];
+            
+            // Validation check: Check if user exists
+            if (db.some(user => user.email === email)) {
+                showAlert(alertBox, "This email registration profile already exists!", "error");
+                return;
+            }
+
+            // Secure Encryption Simulation using Base64 encoding scheme (replicates obfuscation logic)
+            const encryptedPassword = btoa(password);
+
+            // Save payload to array
+            db.push({ name, email, password: encryptedPassword, role });
+            localStorage.setItem('usersDB', JSON.stringify(db));
+
+            // Clear registration UI entries
+            this.reset();
+            
+            // Automatically flip view back to login dashboard with positive text feedback
+            switchView('login');
+            const loginAlert = document.getElementById('loginAlert');
+            showAlert(loginAlert, "Account registered successfully! Please sign in.", "success");
+        });
+
+        // Login Validation Processing Logic
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const alertBox = document.getElementById('loginAlert');
+
+            const db = JSON.parse(localStorage.getItem('usersDB')) || [];
+            
+            // Look up corresponding database file
+            const user = db.find(u => u.email === email);
+
+            // Re-encrypt login text input to match database structural token string 
+            const encryptedInputPassword = btoa(password);
+
+            if (!user || user.password !== encryptedInputPassword) {
+                showAlert(alertBox, "Invalid email identity configuration or password match.", "error");
+                return;
+            }
+
+            // Session Management handling simulation
+            sessionStorage.setItem('activeSessionUser', JSON.stringify(user));
+            renderDashboard();
+        });
+
+        // Render Dashboard depending on session access tokens
+        function renderDashboard() {
+            const userSession = JSON.parse(sessionStorage.getItem('activeSessionUser'));
+            if (!userSession) {
+                document.getElementById('authBox').style.display = 'block';
+                document.getElementById('dashboardBox').style.display = 'none';
+                return;
+            }
+
+            // Hide auth container framework, expose target landing platform
+            document.getElementById('authBox').style.display = 'none';
+            document.getElementById('dashboardBox').style.display = 'block';
+
+            // Print targeted personal metric keys
+            document.getElementById('dashName').innerText = userSession.name;
+            
+            const badge = document.getElementById('dashRoleBadge');
+            badge.innerText = userSession.role;
+            badge.className = `role-badge badge-${userSession.role.toLowerCase()}`;
+
+            // Authorization check logic: selectively filter data views
+            if (userSession.role === 'Admin') {
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('userPanel').style.display = 'none';
+            } else {
+                document.getElementById('adminPanel').style.display = 'none';
+                document.getElementById('userPanel').style.display = 'block';
+            }
+        }
+
+        // Handle Logout Action State 
+        function handleLogout() {
+            sessionStorage.removeItem('activeSessionUser');
+            document.getElementById('loginForm').reset();
+            renderDashboard();
+        }
+
+        // Helper Alert Messaging Utility function 
+        function showAlert(element, message, type) {
+            element.innerText = message;
+            element.style.display = 'block';
+            element.className = `alert alert-${type}`;
+        }
+
+        // Evaluate state continuity on browser layout system load cycle
+        window.onload = renderDashboard;
+    </script>
+</body>
+</html>
